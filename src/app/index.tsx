@@ -1,17 +1,19 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { Stack } from 'expo-router';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { ProductCard } from '@/components/ProductCard';
 import { catalog } from '@/data/catalog';
+import { colors, spacing } from '@/theme/theme';
 
 // Écran d'accueil : les premiers produits du catalogue.
-export default function HomeScreen() {
+export default function CatalogScreen() {
   const products = catalog.slice(0, 5);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Scanette</Text>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.list}>
+      {/* Le titre de l'écran s'affiche dans l'en-tête de la pile. */}
+      <Stack.Screen options={{ title: 'Catalogue' }} />
       {products.map((product) => (
-        // key aide React à reconnaître chaque élément d'une liste : on prend le code-barres, unique.
         <ProductCard key={product.code} product={product} />
       ))}
     </ScrollView>
@@ -19,12 +21,10 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 16,
+  screen: {
+    backgroundColor: colors.background,
   },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    marginBottom: 12,
+  list: {
+    padding: spacing.lg,
   },
 });

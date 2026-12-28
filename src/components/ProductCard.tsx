@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -15,7 +16,12 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     // La carte est une ligne : image | informations | actions.
-    <View style={styles.card}>
+    // router.push plutôt que <Link> : la carte contient déjà un bouton (le cœur),
+    // et un bouton à l'intérieur d'un lien pose problème sur le web.
+    <Pressable
+      style={styles.card}
+      onPress={() => router.push({ pathname: '/product/[code]', params: { code: product.code } })}
+    >
       {product.imageUrl ? (
         <Image source={{ uri: product.imageUrl }} style={styles.image} />
       ) : (
@@ -40,7 +46,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <Text style={[styles.favorite, isFavorite && styles.favoriteActive]}>{isFavorite ? '♥' : '♡'}</Text>
         </Pressable>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

@@ -1,33 +1,30 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 
+import { ProductCard } from '@/components/ProductCard';
 import { catalog } from '@/data/catalog';
 
-// Entre accolades, dans le JSX, on écrit n'importe quelle expression TypeScript.
-const AUTHOR = 'Camille';
-
+// Écran d'accueil : les premiers produits du catalogue.
 export default function HomeScreen() {
+  const products = catalog.slice(0, 5);
+
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Scanette</Text>
-      <Text style={styles.subtitle}>L’app de {AUTHOR}</Text>
-      <Text>{catalog.length} produits dans le catalogue</Text>
-    </View>
+      {products.map((product) => (
+        // key aide React à reconnaître chaque élément d'une liste : on prend le code-barres, unique.
+        <ProductCard key={product.code} product={product} />
+      ))}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#CCFBF1',
+    padding: 16,
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-  },
-  subtitle: {
-    fontSize: 18,
+    marginBottom: 12,
   },
 });

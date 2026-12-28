@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 
+import { useFavorites } from '@/contexts/FavoritesContext';
 import { colors } from '@/theme/theme';
 
 // L'onglet ouvert prend la couleur principale, les autres restent gris.
@@ -9,6 +10,8 @@ const tabColor = (focused: boolean) => (focused ? colors.primary : colors.textMu
 // Le dossier (tabs) est un « groupe » : son nom n'apparaît pas dans l'URL.
 // Chaque fichier du dossier devient un onglet.
 export default function TabsLayout() {
+  const { state } = useFavorites();
+
   return (
     <Tabs
       screenOptions={{
@@ -37,6 +40,8 @@ export default function TabsLayout() {
         name="favorites"
         options={{
           title: 'Favoris',
+          // Pastille avec le nombre de favoris (rien quand la liste est vide).
+          tabBarBadge: state.items.length > 0 ? state.items.length : undefined,
           tabBarIcon: ({ focused, size }) => <Ionicons name="heart" size={size} color={tabColor(focused)} />,
         }}
       />

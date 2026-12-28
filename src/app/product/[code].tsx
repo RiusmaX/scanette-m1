@@ -1,8 +1,10 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { FavoriteButton } from '@/components/FavoriteButton';
 import { NutriScoreBadge } from '@/components/NutriScoreBadge';
 import { NutrimentsTable } from '@/components/NutrimentsTable';
+import { useFavorites } from '@/contexts/FavoritesContext';
 import { useProduct } from '@/hooks/useProduct';
 import { colors, fontSizes, monospaceFont, radius, spacing } from '@/theme/theme';
 
@@ -16,6 +18,7 @@ const SOURCE_LABELS = {
 export default function ProductScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { product, source, isLoading, error } = useProduct(code);
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   if (!product) {
     return (
@@ -42,7 +45,10 @@ export default function ProductScreen() {
           </Text>
           <Text style={styles.code}>{product.code}</Text>
         </View>
-        <NutriScoreBadge grade={product.nutriScore} />
+        <View style={styles.headerActions}>
+          <NutriScoreBadge grade={product.nutriScore} />
+          <FavoriteButton isFavorite={isFavorite(product.code)} onToggle={() => toggleFavorite(product)} />
+        </View>
       </View>
 
       <View style={styles.sourceRow}>
@@ -95,6 +101,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.md,
+  },
+  headerActions: {
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   headerText: {
     flex: 1,

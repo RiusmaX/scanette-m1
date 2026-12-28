@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useFavorites } from '@/contexts/FavoritesContext';
 import { colors, fontSizes, monospaceFont, radius, spacing } from '@/theme/theme';
 import type { Product } from '@/types/product';
 
+import { FavoriteButton } from './FavoriteButton';
 import { NutriScoreBadge } from './NutriScoreBadge';
 
 type ProductCardProps = {
@@ -12,7 +13,8 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product }: ProductCardProps) {
-  const [isFavorite, setIsFavorite] = useState(false);
+  // L'état ne vit plus dans la carte : il vient du contexte partagé.
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   return (
     // La carte est une ligne : image | informations | actions.
@@ -42,9 +44,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
       <View style={styles.actions}>
         <NutriScoreBadge grade={product.nutriScore} />
-        <Pressable onPress={() => setIsFavorite(!isFavorite)} hitSlop={8}>
-          <Text style={[styles.favorite, isFavorite && styles.favoriteActive]}>{isFavorite ? '♥' : '♡'}</Text>
-        </Pressable>
+        <FavoriteButton isFavorite={isFavorite(product.code)} onToggle={() => toggleFavorite(product)} />
       </View>
     </Pressable>
   );
@@ -92,12 +92,5 @@ const styles = StyleSheet.create({
   actions: {
     alignItems: 'center',
     gap: spacing.sm,
-  },
-  favorite: {
-    fontSize: 24,
-    color: colors.textMuted,
-  },
-  favoriteActive: {
-    color: colors.favorite,
   },
 });

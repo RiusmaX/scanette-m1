@@ -1,4 +1,3 @@
-import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
@@ -16,7 +15,6 @@ export default function CatalogScreen() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: 'Catalogue' }} />
       <SearchBar value={query} onChangeText={setQuery} />
       <Text style={styles.count}>{filteredProducts.length} produits</Text>
 

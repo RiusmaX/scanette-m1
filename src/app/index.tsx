@@ -1,30 +1,53 @@
 import { Stack } from 'expo-router';
-import { ScrollView, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { ProductCard } from '@/components/ProductCard';
+import { SearchBar } from '@/components/SearchBar';
 import { catalog } from '@/data/catalog';
 import { colors, spacing } from '@/theme/theme';
+import { filterProducts } from '@/utils/search';
 
-// Écran d'accueil : les premiers produits du catalogue.
 export default function CatalogScreen() {
-  const products = catalog.slice(0, 5);
+  const [query, setQuery] = useState('');
+
+  // Valeur dérivée : on ne la stocke pas dans un état, on la recalcule à chaque rendu.
+  const filteredProducts = filterProducts(catalog, query);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.list}>
-      {/* Le titre de l'écran s'affiche dans l'en-tête de la pile. */}
+    <View style={styles.screen}>
       <Stack.Screen options={{ title: 'Catalogue' }} />
-      {products.map((product) => (
-        <ProductCard key={product.code} product={product} />
-      ))}
-    </ScrollView>
+      <SearchBar value={query} onChangeText={setQuery} />
+      <Text style={styles.count}>{filteredProducts.length} produits</Text>
+
+      {/* FlatList ne crée que les cartes proches de l'écran, contrairement à ScrollView + map. */}
+      <FlatList
+        data={filteredProducts}
+        keyExtractor={(item) => item.code}
+        renderItem={({ item }) => <ProductCard product={item} />}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={<Text style={styles.empty}>Aucun produit ne correspond à « {query} ».</Text>}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {
+    flex: 1,
     backgroundColor: colors.background,
+  },
+  count: {
+    color: colors.textMuted,
+    paddingHorizontal: spacing.lg,
   },
   list: {
     padding: spacing.lg,
+  },
+  empty: {
+    textAlign: 'center',
+    color: colors.textMuted,
+    marginTop: spacing.xl,
   },
 });

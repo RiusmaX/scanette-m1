@@ -1,21 +1,27 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { NutriScoreBadge } from '@/components/NutriScoreBadge';
 import { NutrimentsTable } from '@/components/NutrimentsTable';
-import { catalog } from '@/data/catalog';
+import { useProduct } from '@/hooks/useProduct';
 import { colors, fontSizes, monospaceFont, radius, spacing } from '@/theme/theme';
+
+const SOURCE_LABELS = {
+  catalog: 'Données du catalogue local',
+  cache: 'Données Open Food Facts, déjà consultées',
+  api: 'Données Open Food Facts à jour',
+} as const;
 
 // Les crochets du nom de fichier font de « code » un paramètre de route : /product/3017620422003.
 export default function ProductScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const product = catalog.find((item) => item.code === code);
+  const { product, source, isLoading, error } = useProduct(code);
 
   if (!product) {
     return (
       <View style={styles.centered}>
-        <Stack.Screen options={{ title: 'Introuvable' }} />
-        <Text>Aucun produit avec le code {code}.</Text>
+        <Stack.Screen options={{ title: isLoading ? 'Chargement…' : 'Introuvable' }} />
+        {isLoading ? <ActivityIndicator size="large" color={colors.primary} /> : <Text>{error}</Text>}
       </View>
     );
   }
@@ -38,6 +44,13 @@ export default function ProductScreen() {
         </View>
         <NutriScoreBadge grade={product.nutriScore} />
       </View>
+
+      <View style={styles.sourceRow}>
+        {isLoading ? <ActivityIndicator size="small" color={colors.primary} /> : null}
+        <Text style={styles.source}>{SOURCE_LABELS[source]}</Text>
+      </View>
+      {/* Le produit du catalogue reste affiché même quand l'API ne répond pas. */}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
 
       {product.novaGroup ? <Text style={styles.nova}>Groupe NOVA {product.novaGroup} sur 4</Text> : null}
 
@@ -69,6 +82,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    padding: spacing.lg,
   },
   image: {
     width: '100%',
@@ -98,6 +112,18 @@ const styles = StyleSheet.create({
   code: {
     fontFamily: monospaceFont,
     color: colors.textMuted,
+  },
+  sourceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  source: {
+    color: colors.textMuted,
+    fontSize: fontSizes.small,
+  },
+  error: {
+    color: colors.danger,
   },
   nova: {
     color: colors.text,

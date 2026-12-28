@@ -110,4 +110,27 @@ export function mapProduct(raw: OffProduct, code: string): Product {
   };
 }
 
-// À écrire ensemble : la fonction getProduct, qui va chercher un produit sur Open Food Facts.
+// Récupère un produit par son code-barres. Lève une erreur si le réseau échoue
+// ou si le produit n'existe pas : c'est à l'écran de décider quoi afficher.
+export async function getProduct(code: string): Promise<Product> {
+  const response = await fetch(`${BASE_URL}/product/${code}?fields=${FIELDS}`, {
+    headers: { 'User-Agent': USER_AGENT },
+  });
+
+  // Trop de requêtes depuis la même adresse IP : l'API demande de patienter.
+  if (response.status === 429) {
+    throw new Error('Open Food Facts reçoit trop de demandes. Réessaie dans une minute.');
+  }
+
+  // fetch ne lève PAS d'erreur sur un statut 500 : il faut tester response.ok soi-même.
+  // Le statut 404 est à part : l'API l'utilise pour dire « produit inconnu ».
+  if (!response.ok && response.status !== 404) {
+    throw new Error(`Open Food Facts a répondu ${response.status}`);
+  }
+
+  const json = (await response.json()) as OffProductResponse;
+  if (json.status !== 1 || !json.product) {
+    throw new ProductNotFoundError(code);
+  }
+  return mapProduct(json.product, code);
+}

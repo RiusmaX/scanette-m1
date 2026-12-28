@@ -1,11 +1,14 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { NutriScoreBadge } from '@/components/NutriScoreBadge';
 import { NutrimentsTable } from '@/components/NutrimentsTable';
+import { ReviewList } from '@/components/ReviewList';
 import { useFavorites } from '@/contexts/FavoritesContext';
 import { useProduct } from '@/hooks/useProduct';
+import { getReviews, type Review } from '@/services/reviews';
 import { colors, fontSizes, monospaceFont, radius, spacing } from '@/theme/theme';
 
 const SOURCE_LABELS = {
@@ -19,6 +22,14 @@ export default function ProductScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { product, source, isLoading, error } = useProduct(code);
   const { isFavorite, toggleFavorite } = useFavorites();
+  const [reviews, setReviews] = useState<Review[]>([]);
+
+  // Se relance chaque fois que l'écran revient au premier plan, donc à la fermeture de la modale d'avis.
+  useFocusEffect(
+    useCallback(() => {
+      getReviews(code).then(setReviews);
+    }, [code]),
+  );
 
   if (!product) {
     return (
@@ -75,6 +86,17 @@ export default function ProductScreen() {
           <Text style={styles.blockText}>{product.allergens.join(', ')}</Text>
         </View>
       ) : null}
+
+      <View style={styles.block}>
+        <Text style={styles.blockTitle}>Avis</Text>
+        <ReviewList reviews={reviews} />
+        <Pressable
+          onPress={() => router.push({ pathname: '/review/[code]', params: { code: product.code } })}
+          style={styles.reviewButton}
+        >
+          <Text style={styles.reviewButtonText}>Donner mon avis</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -149,5 +171,16 @@ const styles = StyleSheet.create({
   blockText: {
     color: colors.text,
     lineHeight: 21,
+  },
+  reviewButton: {
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+  },
+  reviewButtonText: {
+    color: colors.primary,
+    fontWeight: '600',
   },
 });
